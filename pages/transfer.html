@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfer Funds - SecureBank</title>
+    <meta name="description" content="Transfer funds between your SecureBank accounts or to other accounts.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header__inner">
+                    <a href="dashboard.html" class="header__logo">
+                        <div class="header__logo-icon">🏦</div>
+                        SecureBank
+                    </a>
+                    
+                    <nav class="header__nav">
+                        <a href="dashboard.html" class="header__nav-link">Dashboard</a>
+                        <a href="create-account.html" class="header__nav-link">New Account</a>
+                        <a href="transfer.html" class="header__nav-link active">Transfer</a>
+                    </nav>
+                    
+                    <div class="header__user">
+                        <div class="header__user-info">
+                            <div class="header__user-name" data-user-name>User</div>
+                            <div class="header__user-email" data-user-email>email@example.com</div>
+                        </div>
+                        <button class="btn btn--ghost" data-logout>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <div class="transfer-form">
+                    <!-- Form View -->
+                    <div id="formView">
+                        <div class="text-center mb-xl">
+                            <h1>Transfer Funds</h1>
+                            <p class="text-muted">Send money to any SecureBank account</p>
+                        </div>
+                        
+                        <!-- No Accounts Warning -->
+                        <div id="noAccountsWarning" class="glass-card glass-card--static" style="display: none;">
+                            <div class="empty-state">
+                                <div class="empty-state__icon">🏦</div>
+                                <h4 class="empty-state__title">No accounts available</h4>
+                                <p class="empty-state__text">You need at least one account with funds to make a transfer</p>
+                                <a href="create-account.html" class="btn btn--primary">Open Account</a>
+                            </div>
+                        </div>
+                        
+                        <!-- Transfer Form -->
+                        <div class="glass-card glass-card--static" id="transferFormCard">
+                            <form id="transferForm" novalidate>
+                                <!-- Source Account -->
+                                <div class="form-group">
+                                    <label for="sourceAccount" class="form-label">From Account</label>
+                                    <select id="sourceAccount" name="sourceAccount" class="form-input form-select" required>
+                                        <option value="">Select source account</option>
+                                    </select>
+                                    <p class="text-muted mt-sm" style="font-size: 0.875rem;">
+                                        Available balance: <span id="availableBalance" class="text-gold">₹0.00</span>
+                                    </p>
+                                </div>
+                                
+                                <!-- Destination Account -->
+                                <div class="form-group">
+                                    <label for="destinationAccount" class="form-label">To Account Number</label>
+                                    <input 
+                                        type="text" 
+                                        id="destinationAccount" 
+                                        name="destinationAccount" 
+                                        class="form-input font-mono" 
+                                        placeholder="Enter 14-digit account number"
+                                        maxlength="14"
+                                        required
+                                    >
+                                </div>
+                                
+                                <!-- Amount -->
+                                <div class="form-group">
+                                    <label for="amount" class="form-label">Amount (₹)</label>
+                                    <input 
+                                        type="number" 
+                                        id="amount" 
+                                        name="amount" 
+                                        class="form-input" 
+                                        placeholder="Enter amount"
+                                        min="1"
+                                        max="100000"
+                                        step="0.01"
+                                        required
+                                    >
+                                    <p class="text-muted mt-sm" style="font-size: 0.875rem;">
+                                        Min: ₹1 • Max: ₹1,00,000 per transaction
+                                    </p>
+                                </div>
+                                
+                                <!-- Description -->
+                                <div class="form-group">
+                                    <label for="description" class="form-label">Description (Optional)</label>
+                                    <input 
+                                        type="text" 
+                                        id="description" 
+                                        name="description" 
+                                        class="form-input" 
+                                        placeholder="e.g., Rent payment, Gift, etc."
+                                        maxlength="100"
+                                    >
+                                </div>
+                                
+                                <!-- Transfer Summary (Hidden initially) -->
+                                <div id="transferSummary" class="transfer-summary" style="display: none;">
+                                    <h4 style="margin-bottom: var(--space-md); color: var(--accent-gold);">Transfer Summary</h4>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">From</span>
+                                        <span class="transfer-summary__value font-mono" id="summaryFrom">-</span>
+                                    </div>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">To</span>
+                                        <span class="transfer-summary__value font-mono" id="summaryTo">-</span>
+                                    </div>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">Amount</span>
+                                        <span class="transfer-summary__value text-gold" id="summaryAmount">-</span>
+                                    </div>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">Description</span>
+                                        <span class="transfer-summary__value" id="summaryDesc">-</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Submit Button -->
+                                <button type="submit" class="btn btn--primary btn--block btn--lg mt-lg" id="submitBtn">
+                                    Review Transfer
+                                </button>
+                                
+                                <div class="text-center mt-lg">
+                                    <a href="dashboard.html" class="btn btn--ghost">← Back to Dashboard</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Success View -->
+                    <div id="successView" style="display: none;">
+                        <div class="glass-card glass-card--static">
+                            <div class="success-screen">
+                                <div class="success-icon">✓</div>
+                                <h2 class="success-title">Transfer Successful!</h2>
+                                <p class="text-muted mb-lg">Your money has been transferred successfully</p>
+                                
+                                <div class="transfer-summary mb-lg">
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">Transaction ID</span>
+                                        <span class="transfer-summary__value font-mono" id="successTxnId">-</span>
+                                    </div>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">Amount</span>
+                                        <span class="transfer-summary__value text-gold" id="successAmount">-</span>
+                                    </div>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">To Account</span>
+                                        <span class="transfer-summary__value font-mono" id="successTo">-</span>
+                                    </div>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">Date & Time</span>
+                                        <span class="transfer-summary__value" id="successDate">-</span>
+                                    </div>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">New Balance</span>
+                                        <span class="transfer-summary__value" id="successNewBalance">-</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex gap-md justify-center" style="flex-wrap: wrap;">
+                                    <a href="dashboard.html" class="btn btn--primary">Go to Dashboard</a>
+                                    <button class="btn btn--secondary" onclick="resetForm()">Make Another Transfer</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div class="modal-backdrop" id="confirmModal">
+        <div class="glass-card modal" id="confirmModalContent">
+            <div class="modal__header">
+                <h3 class="modal__title">Confirm Transfer</h3>
+                <button class="modal__close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal__body">
+                <p class="mb-lg">Please confirm the following transfer:</p>
+                <div class="transfer-summary">
+                    <div class="transfer-summary__row">
+                        <span class="transfer-summary__label">Amount</span>
+                        <span class="transfer-summary__value text-gold" id="confirmAmount">-</span>
+                    </div>
+                    <div class="transfer-summary__row">
+                        <span class="transfer-summary__label">To Account</span>
+                        <span class="transfer-summary__value font-mono" id="confirmTo">-</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn--primary" id="confirmBtn" onclick="executeTransfer()">Confirm Transfer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/db.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/router.js"></script>
+    <script>
+        let currentUser = null;
+        let userAccounts = [];
+        let selectedSourceAccount = null;
+        let pendingTransfer = null;
+
+        const MIN_TRANSFER = 1;
+        const MAX_TRANSFER = 100000;
+
+        // Initialize page
+        async function init() {
+            currentUser = BankAuth.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            await loadAccounts();
+            
+            // Check for pre-selected account from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const fromAccountId = urlParams.get('from');
+            if (fromAccountId) {
+                document.getElementById('sourceAccount').value = fromAccountId;
+                updateAvailableBalance();
+            }
+        }
+
+        // Load user accounts
+        async function loadAccounts() {
+            try {
+                userAccounts = await BankDB.getAccountsByCustomer(currentUser.customerId);
+                const sourceSelect = document.getElementById('sourceAccount');
+                const noAccountsWarning = document.getElementById('noAccountsWarning');
+                const transferFormCard = document.getElementById('transferFormCard');
+
+                if (userAccounts.length === 0) {
+                    noAccountsWarning.style.display = 'block';
+                    transferFormCard.style.display = 'none';
+                    return;
+                }
+
+                // Populate source account dropdown
+                userAccounts.forEach(account => {
+                    const option = document.createElement('option');
+                    option.value = account.id;
+                    option.textContent = `${account.type.toUpperCase()} - ${BankUtils.maskAccountNumber(account.accountNumber)} (${BankUtils.formatCurrency(account.balance)})`;
+                    option.dataset.balance = account.balance;
+                    option.dataset.number = account.accountNumber;
+                    sourceSelect.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error('Error loading accounts:', error);
+                BankUtils.showToast('Failed to load accounts', 'error');
+            }
+        }
+
+        // Update available balance display
+        function updateAvailableBalance() {
+            const sourceSelect = document.getElementById('sourceAccount');
+            const selectedOption = sourceSelect.options[sourceSelect.selectedIndex];
+            const balanceDisplay = document.getElementById('availableBalance');
+            
+            if (selectedOption && selectedOption.dataset.balance) {
+                const balance = parseFloat(selectedOption.dataset.balance);
+                balanceDisplay.textContent = BankUtils.formatCurrency(balance);
+                selectedSourceAccount = userAccounts.find(a => a.id === parseInt(sourceSelect.value));
+            } else {
+                balanceDisplay.textContent = '₹0.00';
+                selectedSourceAccount = null;
+            }
+        }
+
+        // DOM elements
+        const form = document.getElementById('transferForm');
+        const sourceAccountSelect = document.getElementById('sourceAccount');
+        const destinationInput = document.getElementById('destinationAccount');
+        const amountInput = document.getElementById('amount');
+        const descriptionInput = document.getElementById('description');
+        const submitBtn = document.getElementById('submitBtn');
+        const transferSummary = document.getElementById('transferSummary');
+
+        // Source account change
+        sourceAccountSelect.addEventListener('change', updateAvailableBalance);
+
+        // Destination account input - numbers only
+        destinationInput.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').slice(0, 14);
+        });
+
+        // Amount validation
+        amountInput.addEventListener('input', function() {
+            BankUtils.clearFieldError(this);
+            
+            const amount = parseFloat(this.value);
+            if (selectedSourceAccount && amount > selectedSourceAccount.balance) {
+                BankUtils.showFieldError(this, 'Insufficient balance');
+            }
+        });
+
+        // Update summary on input change
+        const updateSummary = BankUtils.debounce(() => {
+            const sourceId = sourceAccountSelect.value;
+            const destination = destinationInput.value;
+            const amount = parseFloat(amountInput.value);
+            const description = descriptionInput.value || 'Fund Transfer';
+
+            if (sourceId && destination.length >= 10 && amount > 0) {
+                const sourceAccount = userAccounts.find(a => a.id === parseInt(sourceId));
+                
+                document.getElementById('summaryFrom').textContent = BankUtils.maskAccountNumber(sourceAccount.accountNumber);
+                document.getElementById('summaryTo').textContent = destination;
+                document.getElementById('summaryAmount').textContent = BankUtils.formatCurrency(amount);
+                document.getElementById('summaryDesc').textContent = description;
+                
+                transferSummary.style.display = 'block';
+                submitBtn.textContent = 'Review & Transfer';
+            } else {
+                transferSummary.style.display = 'none';
+                submitBtn.textContent = 'Review Transfer';
+            }
+        }, 300);
+
+        sourceAccountSelect.addEventListener('change', updateSummary);
+        destinationInput.addEventListener('input', updateSummary);
+        amountInput.addEventListener('input', updateSummary);
+        descriptionInput.addEventListener('input', updateSummary);
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            BankUtils.clearAllErrors(form);
+            
+            const sourceId = parseInt(sourceAccountSelect.value);
+            const destination = destinationInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            const description = descriptionInput.value.trim() || 'Fund Transfer';
+            
+            let isValid = true;
+
+            // Validate source account
+            if (!sourceId) {
+                BankUtils.showFieldError(sourceAccountSelect, 'Please select a source account');
+                isValid = false;
+            }
+
+            // Validate destination
+            if (!destination || destination.length < 10) {
+                BankUtils.showFieldError(destinationInput, 'Please enter a valid account number');
+                isValid = false;
+            }
+
+            // Validate amount
+            if (!amount || amount < MIN_TRANSFER) {
+                BankUtils.showFieldError(amountInput, `Minimum transfer amount is ₹${MIN_TRANSFER}`);
+                isValid = false;
+            } else if (amount > MAX_TRANSFER) {
+                BankUtils.showFieldError(amountInput, `Maximum transfer amount is ₹${MAX_TRANSFER.toLocaleString()}`);
+                isValid = false;
+            }
+
+            // Check balance
+            if (selectedSourceAccount && amount > selectedSourceAccount.balance) {
+                BankUtils.showFieldError(amountInput, 'Insufficient balance');
+                isValid = false;
+            }
+
+            // Check if transferring to same account
+            if (selectedSourceAccount && selectedSourceAccount.accountNumber === destination) {
+                BankUtils.showFieldError(destinationInput, 'Cannot transfer to the same account');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Store pending transfer and show confirmation modal
+            pendingTransfer = {
+                sourceId,
+                sourceAccount: selectedSourceAccount,
+                destination,
+                amount,
+                description
+            };
+
+            document.getElementById('confirmAmount').textContent = BankUtils.formatCurrency(amount);
+            document.getElementById('confirmTo').textContent = destination;
+            
+            openModal();
+        });
+
+        // Modal functions
+        function openModal() {
+            document.getElementById('confirmModal').classList.add('show');
+            document.getElementById('confirmModalContent').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+            document.getElementById('confirmModalContent').classList.remove('show');
+        }
+
+        // Execute transfer
+        async function executeTransfer() {
+            if (!pendingTransfer) return;
+
+            closeModal();
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+            BankUtils.showLoading(true);
+
+            try {
+                const { sourceId, sourceAccount, destination, amount, description } = pendingTransfer;
+
+                // Check if destination account exists
+                const destAccount = await BankDB.getAccountByNumber(destination);
+                
+                // Calculate new balances
+                const newSourceBalance = sourceAccount.balance - amount;
+                
+                // Update source account balance
+                await BankDB.updateAccountBalance(sourceId, newSourceBalance);
+
+                // Generate transaction reference
+                const txnRef = BankUtils.generateTransactionRef();
+
+                // Record debit transaction (from source)
+                await BankDB.addTransaction({
+                    fromAccountId: sourceId,
+                    toAccountId: destAccount ? destAccount.id : null,
+                    amount: amount,
+                    type: 'debit',
+                    description: `Transfer to ${BankUtils.maskAccountNumber(destination)} - ${description}`,
+                    balanceAfter: newSourceBalance,
+                    reference: txnRef
+                });
+
+                // If destination is also in our system, credit it
+                if (destAccount) {
+                    const newDestBalance = destAccount.balance + amount;
+                    await BankDB.updateAccountBalance(destAccount.id, newDestBalance);
+                    
+                    await BankDB.addTransaction({
+                        fromAccountId: sourceId,
+                        toAccountId: destAccount.id,
+                        amount: amount,
+                        type: 'credit',
+                        description: `Transfer from ${BankUtils.maskAccountNumber(sourceAccount.accountNumber)} - ${description}`,
+                        balanceAfter: newDestBalance,
+                        reference: txnRef
+                    });
+                }
+
+                // Show success view
+                document.getElementById('formView').style.display = 'none';
+                document.getElementById('successView').style.display = 'block';
+                
+                document.getElementById('successTxnId').textContent = txnRef;
+                document.getElementById('successAmount').textContent = BankUtils.formatCurrency(amount);
+                document.getElementById('successTo').textContent = destination;
+                document.getElementById('successDate').textContent = BankUtils.formatDate(new Date(), true);
+                document.getElementById('successNewBalance').textContent = BankUtils.formatCurrency(newSourceBalance);
+
+                BankUtils.showToast('Transfer successful!', 'success');
+
+            } catch (error) {
+                console.error('Transfer error:', error);
+                BankUtils.showToast('Transfer failed. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Review & Transfer';
+                BankUtils.showLoading(false);
+                pendingTransfer = null;
+            }
+        }
+
+        // Reset form for another transfer
+        function resetForm() {
+            document.getElementById('formView').style.display = 'block';
+            document.getElementById('successView').style.display = 'none';
+            form.reset();
+            transferSummary.style.display = 'none';
+            document.getElementById('availableBalance').textContent = '₹0.00';
+            selectedSourceAccount = null;
+            
+            // Reload accounts to get updated balances
+            loadAccounts();
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('confirmModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - SecureBank</title>
+    <meta name="description" content="Open a new savings or checking account with SecureBank.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        .account-type-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .account-type-option {
+            position: relative;
+            padding: var(--space-lg);
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+        
+        .account-type-option:hover {
+            border-color: var(--accent-gold);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .account-type-option.selected {
+            border-color: var(--accent-gold);
+            background: rgba(212, 168, 83, 0.1);
+        }
+        
+        .account-type-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .account-type-icon {
+            font-size: 2.5rem;
+            margin-bottom: var(--space-sm);
+        }
+        
+        .account-type-name {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--space-xs);
+        }
+        
+        .account-type-desc {
+            font-size: 0.875rem;
+            color: var(--gray-400);
+        }
+        
+        .account-type-min {
+            margin-top: var(--space-sm);
+            font-size: 0.75rem;
+            color: var(--accent-gold);
+        }
+        
+        .create-form-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .terms-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: var(--space-md);
+            font-size: 0.875rem;
+            color: var(--gray-400);
+        }
+        
+        @media (max-width: 480px) {
+            .account-type-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header__inner">
+                    <a href="dashboard.html" class="header__logo">
+                        <div class="header__logo-icon">🏦</div>
+                        SecureBank
+                    </a>
+                    
+                    <nav class="header__nav">
+                        <a href="dashboard.html" class="header__nav-link">Dashboard</a>
+                        <a href="create-account.html" class="header__nav-link active">New Account</a>
+                        <a href="transfer.html" class="header__nav-link">Transfer</a>
+                    </nav>
+                    
+                    <div class="header__user">
+                        <div class="header__user-info">
+                            <div class="header__user-name" data-user-name>User</div>
+                            <div class="header__user-email" data-user-email>email@example.com</div>
+                        </div>
+                        <button class="btn btn--ghost" data-logout>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <div class="create-form-container">
+                    <!-- Form View -->
+                    <div id="formView">
+                        <div class="text-center mb-xl">
+                            <h1>Open New Account</h1>
+                            <p class="text-muted">Choose your account type and make an initial deposit</p>
+                        </div>
+                        
+                        <div class="glass-card glass-card--static">
+                            <form id="createAccountForm" novalidate>
+                                <!-- Account Type Selection -->
+                                <div class="form-group">
+                                    <label class="form-label">Select Account Type</label>
+                                    <div class="account-type-selector">
+                                        <label class="account-type-option selected" id="savingsOption">
+                                            <input type="radio" name="accountType" value="savings" checked>
+                                            <div class="account-type-icon">🏦</div>
+                                            <div class="account-type-name">Savings Account</div>
+                                            <div class="account-type-desc">Earn interest on your deposits</div>
+                                            <div class="account-type-min">Min. deposit: ₹500</div>
+                                        </label>
+                                        <label class="account-type-option" id="checkingOption">
+                                            <input type="radio" name="accountType" value="checking">
+                                            <div class="account-type-icon">💳</div>
+                                            <div class="account-type-name">Checking Account</div>
+                                            <div class="account-type-desc">For daily transactions</div>
+                                            <div class="account-type-min">Min. deposit: ₹1,000</div>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Initial Deposit -->
+                                <div class="form-group">
+                                    <label for="initialDeposit" class="form-label">Initial Deposit Amount</label>
+                                    <input 
+                                        type="number" 
+                                        id="initialDeposit" 
+                                        name="initialDeposit" 
+                                        class="form-input" 
+                                        placeholder="Enter amount"
+                                        min="500"
+                                        step="100"
+                                        required
+                                    >
+                                    <p class="text-muted mt-sm" style="font-size: 0.875rem;" id="minDepositText">
+                                        Minimum deposit: ₹500
+                                    </p>
+                                </div>
+                                
+                                <!-- Terms -->
+                                <div class="form-group">
+                                    <label class="form-label">Account Terms & Conditions</label>
+                                    <div class="terms-box">
+                                        <p><strong>SecureBank Account Terms</strong></p>
+                                        <br>
+                                        <p>1. <strong>Savings Account:</strong> Earns 4% annual interest, calculated daily and credited quarterly. Minimum balance of ₹500 required.</p>
+                                        <br>
+                                        <p>2. <strong>Checking Account:</strong> Unlimited transactions, no interest earned. Minimum balance of ₹1,000 required.</p>
+                                        <br>
+                                        <p>3. <strong>Transfer Limits:</strong> Maximum ₹1,00,000 per transaction. Daily limit of ₹5,00,000.</p>
+                                        <br>
+                                        <p>4. <strong>Account Security:</strong> All accounts are protected with 256-bit encryption and two-factor authentication.</p>
+                                        <br>
+                                        <p>5. <strong>Fees:</strong> No monthly maintenance fees. ATM withdrawals free at SecureBank ATMs.</p>
+                                    </div>
+                                    
+                                    <div class="form-checkbox-group">
+                                        <input type="checkbox" id="acceptTerms" name="acceptTerms" class="form-checkbox" required>
+                                        <label for="acceptTerms" class="form-checkbox-label">
+                                            I have read and agree to the account terms and conditions
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Account Limit Warning -->
+                                <div id="accountLimitWarning" style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-lg);">
+                                    <span style="color: var(--warning);">⚠ You have reached the maximum of 5 accounts. Please close an existing account to open a new one.</span>
+                                </div>
+                                
+                                <!-- Submit Button -->
+                                <button type="submit" class="btn btn--primary btn--block btn--lg" id="submitBtn">
+                                    Open Account
+                                </button>
+                                
+                                <div class="text-center mt-lg">
+                                    <a href="dashboard.html" class="btn btn--ghost">← Back to Dashboard</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Success View -->
+                    <div id="successView" style="display: none;">
+                        <div class="glass-card glass-card--static">
+                            <div class="success-screen">
+                                <div class="success-icon">✓</div>
+                                <h2 class="success-title">Account Created!</h2>
+                                <p class="text-muted mb-lg">Your new account has been opened successfully</p>
+                                
+                                <div class="transfer-summary mb-xl">
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">Account Type</span>
+                                        <span class="transfer-summary__value" id="successAccountType">-</span>
+                                    </div>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">Account Number</span>
+                                        <span class="transfer-summary__value font-mono" id="successAccountNumber">-</span>
+                                    </div>
+                                    <div class="transfer-summary__row">
+                                        <span class="transfer-summary__label">Initial Balance</span>
+                                        <span class="transfer-summary__value text-gold" id="successBalance">-</span>
+                                    </div>
+                                </div>
+                                
+                                <a href="dashboard.html" class="btn btn--primary btn--lg">Go to Dashboard</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/db.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/router.js"></script>
+    <script>
+        let currentUser = null;
+        let existingAccountsCount = 0;
+        const MAX_ACCOUNTS = 5;
+
+        const minimumDeposits = {
+            savings: 500,
+            checking: 1000
+        };
+
+        // Initialize page
+        async function init() {
+            currentUser = BankAuth.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Check existing accounts count
+            const accounts = await BankDB.getAccountsByCustomer(currentUser.customerId);
+            existingAccountsCount = accounts.length;
+
+            if (existingAccountsCount >= MAX_ACCOUNTS) {
+                document.getElementById('accountLimitWarning').style.display = 'block';
+                document.getElementById('submitBtn').disabled = true;
+            }
+        }
+
+        // DOM elements
+        const form = document.getElementById('createAccountForm');
+        const savingsOption = document.getElementById('savingsOption');
+        const checkingOption = document.getElementById('checkingOption');
+        const initialDepositInput = document.getElementById('initialDeposit');
+        const minDepositText = document.getElementById('minDepositText');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Account type selection
+        const accountTypeInputs = document.querySelectorAll('input[name="accountType"]');
+        accountTypeInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                // Update selection visual
+                savingsOption.classList.remove('selected');
+                checkingOption.classList.remove('selected');
+                
+                if (this.value === 'savings') {
+                    savingsOption.classList.add('selected');
+                    minDepositText.textContent = 'Minimum deposit: ₹500';
+                    initialDepositInput.min = 500;
+                } else {
+                    checkingOption.classList.add('selected');
+                    minDepositText.textContent = 'Minimum deposit: ₹1,000';
+                    initialDepositInput.min = 1000;
+                }
+                
+                // Clear any existing error
+                BankUtils.clearFieldError(initialDepositInput);
+            });
+        });
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            BankUtils.clearAllErrors(form);
+            
+            const accountType = document.querySelector('input[name="accountType"]:checked').value;
+            const initialDeposit = parseFloat(initialDepositInput.value);
+            const acceptTerms = document.getElementById('acceptTerms').checked;
+            
+            let isValid = true;
+
+            // Validate minimum deposit
+            const minDeposit = minimumDeposits[accountType];
+            if (!initialDeposit || initialDeposit < minDeposit) {
+                BankUtils.showFieldError(initialDepositInput, `Minimum deposit for ${accountType} account is ₹${minDeposit.toLocaleString()}`);
+                isValid = false;
+            }
+
+            // Validate terms
+            if (!acceptTerms) {
+                BankUtils.showToast('Please accept the terms and conditions', 'error');
+                isValid = false;
+            }
+
+            // Check account limit
+            if (existingAccountsCount >= MAX_ACCOUNTS) {
+                BankUtils.showToast('Maximum account limit reached (5 accounts)', 'error');
+                return;
+            }
+
+            if (!isValid) return;
+
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating Account...';
+            BankUtils.showLoading(true);
+
+            try {
+                // Generate account number
+                const accountNumber = BankUtils.generateAccountNumber();
+
+                // Create account
+                const accountId = await BankDB.addAccount({
+                    customerId: currentUser.customerId,
+                    accountNumber: accountNumber,
+                    type: accountType,
+                    balance: initialDeposit
+                });
+
+                // Record initial deposit transaction
+                await BankDB.addTransaction({
+                    fromAccountId: null,
+                    toAccountId: accountId,
+                    amount: initialDeposit,
+                    type: 'credit',
+                    description: 'Initial deposit',
+                    balanceAfter: initialDeposit
+                });
+
+                // Show success view
+                document.getElementById('formView').style.display = 'none';
+                document.getElementById('successView').style.display = 'block';
+                
+                document.getElementById('successAccountType').textContent = accountType.charAt(0).toUpperCase() + accountType.slice(1);
+                document.getElementById('successAccountNumber').textContent = accountNumber;
+                document.getElementById('successBalance').textContent = BankUtils.formatCurrency(initialDeposit);
+
+                BankUtils.showToast('Account created successfully!', 'success');
+
+            } catch (error) {
+                console.error('Create account error:', error);
+                BankUtils.showToast('Failed to create account. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Open Account';
+                BankUtils.showLoading(false);
+            }
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SecureBank</title>
+    <meta name="description" content="Login to your SecureBank account to access your digital banking services.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-container">
+            <div class="glass-card glass-card--static auth-card">
+                <div class="auth-logo">🏦</div>
+                <h1 class="auth-title">Welcome Back</h1>
+                <p class="auth-subtitle">Sign in to access your SecureBank account</p>
+                
+                <!-- Success message for new registrations -->
+                <div id="registrationSuccess" class="success-message" style="display: none;">
+                    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-lg); text-align: center;">
+                        <span style="color: var(--success);">✓ Account created successfully! Please login.</span>
+                    </div>
+                </div>
+                
+                <form id="loginForm" class="auth-form" novalidate>
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-input" 
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="form-checkbox-group">
+                            <input type="checkbox" id="rememberMe" name="rememberMe" class="form-checkbox">
+                            <label for="rememberMe" class="form-checkbox-label">
+                                Remember me for 7 days
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn--primary btn--block" id="submitBtn">
+                        Sign In
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    Don't have an account? <a href="register.html">Create one</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/db.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/router.js"></script>
+    <script>
+        // Check for registration success
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('registered') === 'true') {
+            document.getElementById('registrationSuccess').style.display = 'block';
+            // Clean URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        // DOM elements
+        const form = document.getElementById('loginForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const rememberMeCheckbox = document.getElementById('rememberMe');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Email validation on blur
+        emailInput.addEventListener('blur', function() {
+            BankUtils.clearFieldError(this);
+            if (this.value.trim() && !BankUtils.isValidEmail(this.value.trim())) {
+                BankUtils.showFieldError(this, 'Please enter a valid email address');
+            }
+        });
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            BankUtils.clearAllErrors(form);
+            
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            const rememberMe = rememberMeCheckbox.checked;
+            
+            let isValid = true;
+
+            // Validate email
+            if (!email) {
+                BankUtils.showFieldError(emailInput, 'Email is required');
+                isValid = false;
+            } else if (!BankUtils.isValidEmail(email)) {
+                BankUtils.showFieldError(emailInput, 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            // Validate password
+            if (!password) {
+                BankUtils.showFieldError(passwordInput, 'Password is required');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Signing In...';
+            BankUtils.showLoading(true);
+
+            try {
+                const result = await BankAuth.login(email, password, rememberMe);
+
+                if (result.success) {
+                    BankUtils.showToast('Login successful! Redirecting...', 'success');
+                    
+                    // Check for redirect URL
+                    const redirect = localStorage.getItem('bankapp_redirect') || 'dashboard.html';
+                    localStorage.removeItem('bankapp_redirect');
+                    
+                    setTimeout(() => {
+                        window.location.href = redirect;
+                    }, 1000);
+                } else {
+                    BankUtils.showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                BankUtils.showToast('An error occurred. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In';
+                BankUtils.showLoading(false);
+            }
+        });
+
+        // Clear errors on input
+        emailInput.addEventListener('input', () => BankUtils.clearFieldError(emailInput));
+        passwordInput.addEventListener('input', () => BankUtils.clearFieldError(passwordInput));
+    </script>
+</body>
+</html>

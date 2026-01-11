@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - SecureBank</title>
+    <meta name="description" content="Create your SecureBank account and start your digital banking journey today.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-container">
+            <div class="glass-card glass-card--static auth-card">
+                <div class="auth-logo">🏦</div>
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join SecureBank and start your digital banking journey</p>
+                
+                <form id="registerForm" class="auth-form" novalidate>
+                    <div class="form-group">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            name="name" 
+                            class="form-input" 
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            name="phone" 
+                            class="form-input" 
+                            placeholder="10-digit phone number"
+                            autocomplete="tel"
+                            maxlength="10"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-input" 
+                            placeholder="Create a strong password"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <div class="password-strength" id="passwordStrength" style="display: none;">
+                            <div class="password-strength__bar">
+                                <div class="password-strength__fill" id="strengthFill"></div>
+                            </div>
+                            <p class="password-strength__text" id="strengthText"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">Confirm Password</label>
+                        <input 
+                            type="password" 
+                            id="confirmPassword" 
+                            name="confirmPassword" 
+                            class="form-input" 
+                            placeholder="Confirm your password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="form-checkbox-group">
+                            <input type="checkbox" id="terms" name="terms" class="form-checkbox" required>
+                            <label for="terms" class="form-checkbox-label">
+                                I agree to the <a href="#" onclick="event.preventDefault()">Terms of Service</a> and <a href="#" onclick="event.preventDefault()">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn--primary btn--block" id="submitBtn">
+                        Create Account
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    Already have an account? <a href="login.html">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/db.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/router.js"></script>
+    <script>
+        // Password strength colors
+        const strengthColors = ['#ef4444', '#f59e0b', '#eab308', '#84cc16', '#10b981'];
+        const strengthLabels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+
+        // DOM elements
+        const form = document.getElementById('registerForm');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const passwordStrengthDiv = document.getElementById('passwordStrength');
+        const strengthFill = document.getElementById('strengthFill');
+        const strengthText = document.getElementById('strengthText');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Show password strength indicator
+        passwordInput.addEventListener('input', () => {
+            const password = passwordInput.value;
+            
+            if (password.length > 0) {
+                passwordStrengthDiv.style.display = 'block';
+                const result = BankUtils.checkPasswordStrength(password);
+                const strength = result.strength;
+                
+                strengthFill.style.width = `${(strength / 5) * 100}%`;
+                strengthFill.style.backgroundColor = strengthColors[strength - 1] || strengthColors[0];
+                strengthText.textContent = result.message;
+                strengthText.style.color = strengthColors[strength - 1] || strengthColors[0];
+            } else {
+                passwordStrengthDiv.style.display = 'none';
+            }
+        });
+
+        // Real-time validation
+        const validateField = (field, validationFn, errorMessage) => {
+            const value = field.value.trim();
+            BankUtils.clearFieldError(field);
+            
+            if (!validationFn(value)) {
+                BankUtils.showFieldError(field, errorMessage);
+                return false;
+            }
+            return true;
+        };
+
+        // Email validation on blur
+        document.getElementById('email').addEventListener('blur', function() {
+            if (this.value.trim()) {
+                validateField(this, BankUtils.isValidEmail, 'Please enter a valid email address');
+            }
+        });
+
+        // Phone validation on blur
+        document.getElementById('phone').addEventListener('blur', function() {
+            if (this.value.trim()) {
+                validateField(this, BankUtils.isValidPhone, 'Please enter a valid 10-digit phone number');
+            }
+        });
+
+        // Confirm password validation
+        confirmPasswordInput.addEventListener('blur', function() {
+            if (this.value && passwordInput.value !== this.value) {
+                BankUtils.showFieldError(this, 'Passwords do not match');
+            } else {
+                BankUtils.clearFieldError(this);
+            }
+        });
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            BankUtils.clearAllErrors(form);
+            
+            const formData = BankUtils.getFormData(form);
+            let isValid = true;
+
+            // Validate name
+            if (!formData.name || formData.name.trim().length < 2) {
+                BankUtils.showFieldError(document.getElementById('name'), 'Name must be at least 2 characters');
+                isValid = false;
+            }
+
+            // Validate email
+            if (!BankUtils.isValidEmail(formData.email)) {
+                BankUtils.showFieldError(document.getElementById('email'), 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            // Validate phone
+            if (!BankUtils.isValidPhone(formData.phone)) {
+                BankUtils.showFieldError(document.getElementById('phone'), 'Please enter a valid 10-digit phone number');
+                isValid = false;
+            }
+
+            // Validate password
+            const passwordCheck = BankUtils.checkPasswordStrength(formData.password);
+            if (!passwordCheck.valid) {
+                BankUtils.showFieldError(passwordInput, passwordCheck.message);
+                isValid = false;
+            }
+
+            // Validate confirm password
+            if (formData.password !== formData.confirmPassword) {
+                BankUtils.showFieldError(confirmPasswordInput, 'Passwords do not match');
+                isValid = false;
+            }
+
+            // Validate terms
+            if (!document.getElementById('terms').checked) {
+                BankUtils.showToast('Please accept the Terms of Service', 'error');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating Account...';
+            BankUtils.showLoading(true);
+
+            try {
+                const result = await BankAuth.register({
+                    name: formData.name.trim(),
+                    email: formData.email.trim().toLowerCase(),
+                    password: formData.password,
+                    phone: formData.phone.trim()
+                });
+
+                if (result.success) {
+                    BankUtils.showToast('Account created successfully! Please login.', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'login.html?registered=true';
+                    }, 1500);
+                } else {
+                    BankUtils.showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                BankUtils.showToast('An error occurred. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Account';
+                BankUtils.showLoading(false);
+            }
+        });
+
+        // Phone input - numbers only
+        document.getElementById('phone').addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').slice(0, 10);
+        });
+    </script>
+</body>
+</html>

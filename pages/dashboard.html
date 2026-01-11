@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SecureBank</title>
+    <meta name="description" content="View your account balances, transactions, and manage your SecureBank accounts.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header__inner">
+                    <a href="dashboard.html" class="header__logo">
+                        <div class="header__logo-icon">🏦</div>
+                        SecureBank
+                    </a>
+                    
+                    <nav class="header__nav">
+                        <a href="dashboard.html" class="header__nav-link active">Dashboard</a>
+                        <a href="create-account.html" class="header__nav-link">New Account</a>
+                        <a href="transfer.html" class="header__nav-link">Transfer</a>
+                    </nav>
+                    
+                    <div class="header__user">
+                        <div class="header__user-info">
+                            <div class="header__user-name" data-user-name>User</div>
+                            <div class="header__user-email" data-user-email>email@example.com</div>
+                        </div>
+                        <button class="btn btn--ghost" data-logout>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Welcome Section -->
+                <div class="mb-xl">
+                    <h1>Welcome back, <span data-user-name>User</span>! 👋</h1>
+                    <p class="text-muted">Here's your financial overview</p>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="dashboard-stats mb-xl">
+                    <div class="glass-card stat-card">
+                        <div class="stat-card__icon">💰</div>
+                        <div class="stat-card__label">Total Balance</div>
+                        <div class="stat-card__value stat-card__value--success" id="totalBalance">₹0.00</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-card__icon">🏦</div>
+                        <div class="stat-card__label">Total Accounts</div>
+                        <div class="stat-card__value" id="totalAccounts">0</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-card__icon">📊</div>
+                        <div class="stat-card__label">This Month Transactions</div>
+                        <div class="stat-card__value" id="monthlyTransactions">0</div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="mb-xl">
+                    <h3 class="section-title mb-lg">Quick Actions</h3>
+                    <div class="quick-actions">
+                        <a href="create-account.html" class="quick-action">
+                            <div class="quick-action__icon">➕</div>
+                            <div class="quick-action__label">New Account</div>
+                        </a>
+                        <a href="transfer.html" class="quick-action">
+                            <div class="quick-action__icon">💸</div>
+                            <div class="quick-action__label">Transfer</div>
+                        </a>
+                        <a href="#" class="quick-action" onclick="showAccountDetails(); return false;">
+                            <div class="quick-action__icon">📋</div>
+                            <div class="quick-action__label">Statement</div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Accounts Section -->
+                <div class="mb-xl">
+                    <div class="section-header">
+                        <h3 class="section-title">Your Accounts</h3>
+                        <a href="create-account.html" class="btn btn--secondary btn--sm">+ Add Account</a>
+                    </div>
+                    
+                    <div id="accountsContainer" class="accounts-grid">
+                        <!-- Accounts will be loaded here -->
+                    </div>
+                    
+                    <!-- Empty State -->
+                    <div id="noAccountsMessage" class="glass-card empty-state" style="display: none;">
+                        <div class="empty-state__icon">🏦</div>
+                        <h4 class="empty-state__title">No accounts yet</h4>
+                        <p class="empty-state__text">Open your first bank account to get started</p>
+                        <a href="create-account.html" class="btn btn--primary">Open Account</a>
+                    </div>
+                </div>
+                
+                <!-- Transactions Section -->
+                <div class="transactions-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Recent Transactions</h3>
+                    </div>
+                    
+                    <div class="glass-card glass-card--static">
+                        <div class="table-container">
+                            <table class="data-table" id="transactionsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsBody">
+                                    <!-- Transactions will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Empty State for Transactions -->
+                        <div id="noTransactionsMessage" class="empty-state" style="display: none;">
+                            <div class="empty-state__icon">📋</div>
+                            <h4 class="empty-state__title">No transactions yet</h4>
+                            <p class="empty-state__text">Your transaction history will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/db.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/router.js"></script>
+    <script>
+        let currentUser = null;
+        let userAccounts = [];
+
+        // Initialize dashboard
+        async function initDashboard() {
+            currentUser = BankAuth.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            await loadAccounts();
+            await loadTransactions();
+            updateStats();
+        }
+
+        // Load user accounts
+        async function loadAccounts() {
+            try {
+                userAccounts = await BankDB.getAccountsByCustomer(currentUser.customerId);
+                const container = document.getElementById('accountsContainer');
+                const noAccountsMsg = document.getElementById('noAccountsMessage');
+
+                if (userAccounts.length === 0) {
+                    container.style.display = 'none';
+                    noAccountsMsg.style.display = 'block';
+                    return;
+                }
+
+                container.style.display = 'grid';
+                noAccountsMsg.style.display = 'none';
+
+                container.innerHTML = userAccounts.map(account => `
+                    <div class="glass-card account-card">
+                        <div class="account-card__header">
+                            <span class="account-card__type">${account.type}</span>
+                            <span class="account-card__number">${BankUtils.maskAccountNumber(account.accountNumber)}</span>
+                        </div>
+                        <div class="account-card__balance-label">Available Balance</div>
+                        <div class="account-card__balance">${BankUtils.formatCurrency(account.balance)}</div>
+                        <div class="account-card__footer">
+                            <a href="transfer.html?from=${account.id}" class="btn btn--secondary btn--sm">Transfer</a>
+                            <button class="btn btn--ghost btn--sm" onclick="showAccountNumber('${account.accountNumber}')">
+                                Show Number
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading accounts:', error);
+                BankUtils.showToast('Failed to load accounts', 'error');
+            }
+        }
+
+        // Load recent transactions
+        async function loadTransactions() {
+            try {
+                const transactions = await BankDB.getTransactionsByCustomer(currentUser.customerId, 10);
+                const tbody = document.getElementById('transactionsBody');
+                const noTransactionsMsg = document.getElementById('noTransactionsMessage');
+                const table = document.getElementById('transactionsTable');
+
+                if (transactions.length === 0) {
+                    table.style.display = 'none';
+                    noTransactionsMsg.style.display = 'block';
+                    return;
+                }
+
+                table.style.display = 'table';
+                noTransactionsMsg.style.display = 'none';
+
+                tbody.innerHTML = transactions.map(txn => {
+                    const isCredit = txn.type === 'credit' || 
+                        (txn.type === 'transfer' && userAccounts.some(a => a.id === txn.toAccountId));
+                    const amountClass = isCredit ? 'transaction-amount--credit' : 'transaction-amount--debit';
+                    
+                    let typeClass = 'transaction-type--transfer';
+                    if (txn.type === 'credit') typeClass = 'transaction-type--credit';
+                    if (txn.type === 'debit') typeClass = 'transaction-type--debit';
+
+                    return `
+                        <tr>
+                            <td>${BankUtils.formatDate(txn.date, true)}</td>
+                            <td>${txn.description || 'Transaction'}</td>
+                            <td><span class="transaction-type ${typeClass}">${txn.type}</span></td>
+                            <td><span class="transaction-amount ${amountClass}">${BankUtils.formatCurrency(txn.amount)}</span></td>
+                            <td>${BankUtils.formatCurrency(txn.balanceAfter)}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+            }
+        }
+
+        // Update stats
+        function updateStats() {
+            const totalBalance = userAccounts.reduce((sum, acc) => sum + acc.balance, 0);
+            document.getElementById('totalBalance').textContent = BankUtils.formatCurrency(totalBalance);
+            document.getElementById('totalAccounts').textContent = userAccounts.length;
+            
+            // Get monthly transactions count (simplified)
+            BankDB.getTransactionsByCustomer(currentUser.customerId, 100).then(transactions => {
+                const now = new Date();
+                const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+                const monthlyCount = transactions.filter(t => new Date(t.date) >= startOfMonth).length;
+                document.getElementById('monthlyTransactions').textContent = monthlyCount;
+            });
+        }
+
+        // Show full account number
+        function showAccountNumber(accountNumber) {
+            BankUtils.showToast(`Account: ${accountNumber}`, 'info', 5000);
+        }
+
+        // Show account details (placeholder)
+        function showAccountDetails() {
+            BankUtils.showToast('Statement feature coming soon!', 'info');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>

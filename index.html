@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank - Digital Banking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .landing-hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--space-xl);
+        }
+        
+        .landing-content {
+            max-width: 600px;
+        }
+        
+        .landing-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-dark) 100%);
+            border-radius: var(--radius-2xl);
+            font-size: 3rem;
+            margin-bottom: var(--space-xl);
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .landing-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            background: linear-gradient(135deg, var(--white) 0%, var(--gray-300) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .landing-subtitle {
+            font-size: 1.25rem;
+            color: var(--gray-400);
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .landing-actions {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .landing-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+        }
+        
+        .feature-item {
+            text-align: center;
+            padding: var(--space-lg);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: var(--space-sm);
+        }
+        
+        .feature-text {
+            color: var(--gray-400);
+            font-size: 0.875rem;
+        }
+        
+        @media (max-width: 768px) {
+            .landing-title {
+                font-size: 2rem;
+            }
+            
+            .landing-features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="landing-hero">
+        <div class="landing-content">
+            <div class="landing-logo">🏦</div>
+            <h1 class="landing-title">SecureBank</h1>
+            <p class="landing-subtitle">Experience modern digital banking with seamless transactions, secure accounts, and instant transfers.</p>
+            
+            <div class="landing-actions">
+                <a href="pages/login.html" class="btn btn--primary btn--lg">
+                    Sign In
+                </a>
+                <a href="pages/register.html" class="btn btn--secondary btn--lg">
+                    Create Account
+                </a>
+            </div>
+            
+            <div class="landing-features">
+                <div class="feature-item">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-text">Secure & Encrypted</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-text">Instant Transfers</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-text">Real-time Tracking</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/db.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/router.js"></script>
+    <script>
+        // Initialize and check if user is already logged in
+        document.addEventListener('DOMContentLoaded', async () => {
+            await BankDB.initDB();
+            if (BankAuth.isAuthenticated()) {
+                window.location.href = 'pages/dashboard.html';
+            }
+        });
+    </script>
+</body>
+</html>
